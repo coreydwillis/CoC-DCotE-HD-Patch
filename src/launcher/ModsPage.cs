@@ -82,7 +82,7 @@ namespace CoCHD
             p.Controls.Add(modInfo);
             y += 116;
 
-            int bw = (RowW - 16 - 24) / 4;
+            int bw = (RowW - 16 - 32) / 5;
             var up = new RetroButton { Text = T.Get("mods_up"), Bounds = new Rectangle(RowX + 8, y, bw, 32) };
             up.Click += (o, e) => MoveMod(-1);
             var down = new RetroButton { Text = T.Get("mods_down"), Bounds = new Rectangle(up.Right + 8, y, bw, 32) };
@@ -96,7 +96,9 @@ namespace CoCHD
             };
             var refresh = new RetroButton { Text = T.Get("mods_refresh"), Bounds = new Rectangle(folder.Right + 8, y, bw, 32) };
             refresh.Click += (o, e) => LoadMods();
-            p.Controls.AddRange(new Control[] { up, down, folder, refresh });
+            var import = new RetroButton { Text = T.Get("mods_import"), Bounds = new Rectangle(refresh.Right + 8, y, bw, 32) };
+            import.Click += (o, e) => ImportZip();
+            p.Controls.AddRange(new Control[] { up, down, folder, refresh, import });
 
             LoadMods();
             return p;
@@ -119,7 +121,9 @@ namespace CoCHD
                 var parts = new List<string>();
                 Count(parts, "mods_script", pack.Scripts.Count);
                 Count(parts, "mods_setting", pack.Settings.Count);
-                Count(parts, "mods_file", pack.OverrideFiles().Count);
+                Count(parts, "mods_file", pack.OverrideFiles().Count + pack.Textures.Count);
+                Count(parts, "mods_level", pack.Levels.Count);
+                Count(parts, "mods_textline", pack.Text.Count);
                 int r = modGrid.Rows.Add(mods.IsEnabled(pack.Id), pack.Name + "  " + pack.Version, string.Join(", ", parts.ToArray()));
                 modGrid.Rows[r].Tag = pack.Id;
                 if (string.Equals(pack.Id, keep, StringComparison.OrdinalIgnoreCase))
@@ -137,6 +141,35 @@ namespace CoCHD
             }
             modFilling = false;
             ShowModInfo();
+        }
+
+        // a mod pack someone shared as a .zip: unpacked into mods\ModPacks (left off), then picked in the list
+        void ImportZip()
+        {
+            using (var d = new OpenFileDialog { Filter = T.Get("mods_zipfilter") + " (*.zip)|*.zip", Title = T.Get("mods_import") })
+            {
+                if (d.ShowDialog(this) != DialogResult.OK)
+                    return;
+                try
+                {
+                    var lib = mods ?? new ModLibrary(dir);
+                    bool exists;
+                    string id = lib.ZipPackId(d.FileName, out exists);
+                    if (exists && MessageBox.Show(this, T.Get("mods_replace", id), Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                        return;
+                    bool wasOn = lib.IsEnabled(id);
+                    id = lib.ImportZip(d.FileName);
+                    LoadMods();
+                    foreach (DataGridViewRow row in modGrid.Rows)
+                        if (string.Equals(row.Tag as string, id, StringComparison.OrdinalIgnoreCase))
+                            modGrid.CurrentCell = row.Cells[1];
+                    SetStatus(T.Get(wasOn ? "mods_importedon" : "mods_imported", lib.Get(id) != null ? lib.Get(id).Name : id), Theme.TextDim);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, T.Get("mods_importfail", ex.Message), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
         }
 
         static void Count(List<string> parts, string key, int n)

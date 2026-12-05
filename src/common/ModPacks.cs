@@ -10,11 +10,13 @@
 //   <game>\mods\ModPacks\modpacks.json       which packs are on, and their order (later packs win)
 //   <game>\mods\.modpacks.txt           the files Apply wrote, so Clear removes only those
 //   <game>\ModPacks\                    where packs were kept before; moved into mods\ModPacks when read
-// Format 2 adds new scripts ("new": true), moved props ("levels") and changed text ("text"); a pack that uses none of
-// them is still written as format 1, so older launchers read it.
+// Format 2 adds new scripts ("new": true), moved props ("levels"), changed text ("text") and pictures for textures
+// inside the game's packed files ("textures"); a pack that uses none of them is still written as format 1, so older
+// launchers read it.
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -109,15 +111,27 @@ namespace DCoTEMods.Packs
         public List<TextEdit> Edits = new List<TextEdit>();
     }
 
+    /// <summary>A texture inside one of the game's packed files (.pc.xbd, .pc.naf) replaced by a picture the pack
+    /// carries: the player's dcotemod encodes it into their own copy of the file.</summary>
+    public sealed class TextureReplace
+    {
+        /// <summary>The packed file, relative to the game folder (backslashes).</summary>
+        public string File;
+        public int Id;
+        /// <summary>The picture (.png or .tga), relative to the pack's folder; an absolute path once loaded.</summary>
+        public string Image;
+    }
+
     /// <summary>Builds the level archives (Resources\Xbox\LEVEL.xbd, and what moved pieces and rooms need) with
     /// moved props and changed text. dcotemod.exe does it; the launcher runs dcotemod.exe instead.</summary>
     public interface ILevelBuilder
     {
         /// <summary>moves: level -> prop id -> [x, y, z, turn(, scale(, tilt, roll))] in game units and degrees,
-        /// as dcotemod model moves --json gives them; text: line id -> text. Writes the changed archives under
+        /// as dcotemod model moves --json gives them; text: line id -> text; textures: pictures to encode into packed
+        /// files (applied first, so moved pieces and room parts keep them). Writes the changed archives under
         /// outDir at their paths in the game folder and returns those paths, relative to outDir.</summary>
         IList<string> BuildLevels(IDictionary<string, IDictionary<string, double[]>> moves, IDictionary<int, string> text,
-                                  string outDir, Action<string> log);
+                                  IList<TextureReplace> textures, string outDir, Action<string> log);
     }
 
     /// <summary>One value in one of the game's settings XMLs (path below the root element; [n] picks the n-th of a name, from 1).</summary>
@@ -149,6 +163,8 @@ namespace DCoTEMods.Packs
         public Dictionary<string, Dictionary<string, double[]>> Levels = new Dictionary<string, Dictionary<string, double[]>>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Changed on-screen text: line id -> text (dcotemod text set).</summary>
         public Dictionary<int, string> Text = new Dictionary<int, string>();
+        /// <summary>Pictures for textures inside packed files (dcotemod texture replace on a .pc.xbd or .pc.naf).</summary>
+        public List<TextureReplace> Textures = new List<TextureReplace>();
 
         public string FilesDir { get { return System.IO.Path.Combine(Folder, "files"); } }
 
@@ -221,6 +237,17 @@ namespace DCoTEMods.Packs
                         throw new ModPackException(file + ": text \"" + kv.Key + "\" is not a line id with its text");
                     p.Text[id] = kv.Value.ToString();
                 }
+            foreach (object to in MiniJson.List(o, "textures"))
+            {
+                var d = to as Dictionary<string, object>;
+                if (d == null) continue;
+                string tf = MiniJson.Str(d, "file", "").Replace('/', '\\').Trim('\\');
+                string img = MiniJson.Str(d, "image", "").Replace('/', '\\').Trim('\\');
+                int tid = MiniJson.Int(d, "id", -1);
+                if (tf.Length == 0 || img.Length == 0 || tid < 0 || img.Contains(".."))
+                    throw new ModPackException(file + ": a texture entry needs \"file\", \"id\" and \"image\" (a picture in the pack)");
+                p.Textures.Add(new TextureReplace { File = tf, Id = tid, Image = System.IO.Path.Combine(p.Folder, img) });
+            }
             foreach (object xo in MiniJson.List(o, "settings"))
             {
                 var d = xo as Dictionary<string, object>;
@@ -243,7 +270,7 @@ namespace DCoTEMods.Packs
         public void Save()
         {
             var o = new Dictionary<string, object>();
-            o["format"] = (double)(HasLevels || HasText || Scripts.Any(x => x.New) ? Format : 1);
+            o["format"] = (double)(HasLevels || HasText || HasTextures || Scripts.Any(x => x.New) ? Format : 1);
             o["id"] = Id;
             o["name"] = Name;
             o["version"] = Version;
@@ -288,6 +315,13 @@ namespace DCoTEMods.Packs
                 }
                 o["levels"] = lv;
             }
+            if (HasTextures)
+                o["textures"] = Textures.Select(t => (object)new Dictionary<string, object>
+                {
+                    { "file", t.File.Replace('\\', '/') },
+                    { "id", (double)t.Id },
+                    { "image", (System.IO.Path.IsPathRooted(t.Image) ? Paths.Relative(Folder, t.Image) : t.Image).Replace('\\', '/') },
+                }).ToList();
             if (HasText)
             {
                 var t = new Dictionary<string, object>();
@@ -312,8 +346,10 @@ namespace DCoTEMods.Packs
         public bool HasScripts { get { return Scripts.Count > 0; } }
         public bool HasLevels { get { return Levels.Count > 0; } }
         public bool HasText { get { return Text.Count > 0; } }
-        /// <summary>Applying it needs dcotemod.exe: it edits or adds scripts, moves props or changes text.</summary>
-        public bool NeedsTool { get { return HasScripts || HasLevels || HasText; } }
+        public bool HasTextures { get { return Textures.Count > 0; } }
+        /// <summary>Applying it needs dcotemod.exe: it edits or adds scripts, moves props, changes text or replaces
+        /// textures inside packed files.</summary>
+        public bool NeedsTool { get { return HasScripts || HasLevels || HasText || HasTextures; } }
 
         public static string NormalizeScript(string rel)
         {
@@ -384,6 +420,85 @@ namespace DCoTEMods.Packs
         }
 
         public string Root { get { return Path.Combine(Game, PacksFolder); } }
+
+        /// <summary>The id of the pack in a .zip (its modpack.json is at the top of the zip or in one folder), and
+        /// whether a pack with that id is here already. Throws when the zip holds no readable pack.</summary>
+        public string ZipPackId(string zip, out bool exists)
+        {
+            string tmp = Unzip(zip);
+            try
+            {
+                string id = IdOf(ModPack.Load(tmp), zip);
+                exists = Get(id) != null || Directory.Exists(Path.Combine(Root, id));
+                return id;
+            }
+            finally { Directory.Delete(tmp, true); }
+        }
+
+        /// <summary>Adds the pack in a .zip to the packs folder (replacing one with the same id) and reloads. It is
+        /// left off. Returns its id.</summary>
+        public string ImportZip(string zip)
+        {
+            string tmp = Unzip(zip);
+            try
+            {
+                string id = IdOf(ModPack.Load(tmp), zip);
+                string dest = Path.Combine(Root, id);
+                if (Directory.Exists(dest)) Directory.Delete(dest, true);
+                Directory.CreateDirectory(Root);
+                Directory.Move(tmp, dest);
+                Reload();
+                return id;
+            }
+            finally { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); }
+        }
+
+        // a pack's id, or for one whose modpack.json names none, the zip's name (not the temporary folder's)
+        static string IdOf(ModPack p, string zip)
+        {
+            return ModPack.MakeId(p.Id.StartsWith(".import-") || p.Id.StartsWith("import-") ? Path.GetFileNameWithoutExtension(zip) : p.Id);
+        }
+
+        // the pack's folder from a zip, unpacked into a temporary folder in the packs folder: entries outside it are
+        // refused (no "..", no rooted paths), and the folder that holds modpack.json becomes the pack
+        string Unzip(string zip)
+        {
+            string tmp = Path.Combine(Root, ".import-" + Guid.NewGuid().ToString("N").Substring(0, 8));
+            Directory.CreateDirectory(tmp);
+            try
+            {
+                using (var z = ZipFile.OpenRead(zip))
+                {
+                    var json = z.Entries.Where(e => string.Equals(e.Name, ModPack.FileName, StringComparison.OrdinalIgnoreCase))
+                                        .OrderBy(e => e.FullName.Count(c => c == '/' || c == '\\')).FirstOrDefault();
+                    if (json == null) throw new ModPackException(Path.GetFileName(zip) + " has no " + ModPack.FileName + ": it is not a mod pack");
+                    string prefix = json.FullName.Substring(0, json.FullName.Length - json.Name.Length);
+                    string full = Path.GetFullPath(tmp) + Path.DirectorySeparatorChar;
+                    foreach (var e in z.Entries)
+                    {
+                        if (!e.FullName.StartsWith(prefix, StringComparison.Ordinal) || e.FullName.EndsWith("/") || e.FullName.EndsWith("\\"))
+                            continue;
+                        string rel = e.FullName.Substring(prefix.Length).Replace('/', '\\');
+                        string dest = Path.GetFullPath(Path.Combine(tmp, rel));
+                        if (Path.IsPathRooted(rel) || !dest.StartsWith(full, StringComparison.OrdinalIgnoreCase))
+                            throw new ModPackException(Path.GetFileName(zip) + ": " + e.FullName + " points outside the pack");
+                        Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                        e.ExtractToFile(dest, true);
+                    }
+                }
+                return tmp;
+            }
+            catch (InvalidDataException ex)
+            {
+                Directory.Delete(tmp, true);
+                throw new ModPackException(Path.GetFileName(zip) + " is not a readable zip: " + ex.Message);
+            }
+            catch
+            {
+                if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
+                throw;
+            }
+        }
         public string Overlay { get { return Path.Combine(Game, OverlayFolder); } }
         public string CacheDir { get { return Path.Combine(Root, ".cache"); } }
 
@@ -692,20 +807,34 @@ namespace DCoTEMods.Packs
             }
 
             // 4. moved props and changed text, in pack order (a later pack's move of the same prop or line wins)
-            var levelPacks = EnabledPacks().Where(p => p.HasLevels || p.HasText).ToList();
+            var levelPacks = EnabledPacks().Where(p => p.HasLevels || p.HasText || p.HasTextures).ToList();
             var levelBuilder = builder as ILevelBuilder;
             if (levelPacks.Count > 0 && levelBuilder == null)
             {
                 foreach (var p in levelPacks)
-                    Fail(r, p, "it moves props or changes text, which needs dcotemod.exe (DCoTE-mods) to rebuild the levels");
+                    Fail(r, p, "it moves props, changes text or replaces packed textures, which needs dcotemod.exe (DCoTE-mods) to rebuild the levels");
                 levelPacks.Clear();
             }
             if (levelPacks.Count > 0)
             {
                 var moves = new Dictionary<string, IDictionary<string, double[]>>(StringComparer.OrdinalIgnoreCase);
                 var text = new Dictionary<int, string>();
-                foreach (var p in levelPacks)
+                var pictures = new Dictionary<string, TextureReplace>(StringComparer.OrdinalIgnoreCase);   // file|id -> the last pack's
+                foreach (var p in levelPacks.ToList())
                 {
+                    var missing = p.Textures.FirstOrDefault(t => !File.Exists(t.Image));
+                    if (missing != null)
+                    {
+                        Fail(r, p, "its picture for texture " + missing.Id + " of " + missing.File + " is missing");
+                        levelPacks.Remove(p);
+                        continue;
+                    }
+                    foreach (var t in p.Textures)
+                    {
+                        string k = t.File + "|" + t.Id;
+                        if (pictures.ContainsKey(k)) r.Warnings.Add(p.Name + " replaces texture " + t.Id + " of " + t.File + " from an earlier pack");
+                        pictures[k] = t;
+                    }
                     foreach (var l in p.Levels)
                     {
                         IDictionary<string, double[]> m;
@@ -718,7 +847,7 @@ namespace DCoTEMods.Packs
                 if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
                 try
                 {
-                    foreach (string rel in levelBuilder.BuildLevels(moves, text, tmp, log))
+                    foreach (string rel in levelBuilder.BuildLevels(moves, text, pictures.Values.ToList(), tmp, log))
                     {
                         if (copies.Remove(rel))
                             r.Warnings.Add(rel + " from a pack's files is replaced by the moved props and text");

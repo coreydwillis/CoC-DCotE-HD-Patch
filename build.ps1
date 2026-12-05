@@ -84,7 +84,7 @@ foreach ($f in $frames) { $w.Write($f[1]) }
 $w.Close()
 
 # --- C# ---------------------------------------------------------------------------------------
-$refs = @('System.dll', 'System.Core.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll', 'Microsoft.CSharp.dll') |
+$refs = @('System.dll', 'System.Core.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll', 'Microsoft.CSharp.dll', 'System.IO.Compression.dll', 'System.IO.Compression.FileSystem.dll') |
     ForEach-Object { "/reference:$fw\$_" }
 $common = Get-ChildItem "$src\common\*.cs" | ForEach-Object { $_.FullName }
 $cscBase = @('/nologo', '/target:winexe', '/optimize+', '/warnaserror+', '/platform:anycpu', '/langversion:7.3',
