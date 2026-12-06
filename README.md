@@ -58,7 +58,8 @@ Tested with the GOG release 1.0(A) (`CoCMainWin32.exe` SHA1 `84AD74871D8F1BCB3B6
 ## Mods
 
 The **Mods** tab lists the mod packs in `<game>\mods\ModPacks`, the same `mods` folder Vortex and DCoTEHook use,
-with each pack's description, credits and list of changes.
+with each pack's details: its author, version, description, credits, tags, list of changes, whether it needs a new
+game, and whether its author says AI was used to make its art.
 
 1. Select **Import...** to add a pack someone shared as a `.zip`.
 2. Tick the packs you want.
@@ -200,8 +201,9 @@ Details and versions: [THIRD-PARTY.txt](THIRD-PARTY.txt).
 ## About AI
 
 The patch and launcher were developed with the help of an AI coding assistant (Claude), under the maintainer's
-direction and review. The launcher's Mods tab is meant for human-made mod content: packs made by people with
-[DCoTE Mod Studio](https://github.com/coreydwillis/DCoTE-mods) or by hand.
+direction and review. The launcher's Mods tab is meant for mod content made by people, with
+[DCoTE Mod Studio](https://github.com/coreydwillis/DCoTE-mods) or by hand. Each pack's author states whether AI was
+used to make its art, and the Mods tab shows that answer. It is on the honor system: nothing checks it.
 
 ## License
 
