@@ -1,5 +1,5 @@
-﻿Call of Cthulhu: Dark Corners of the Earth HD Patch 1.3.3 - Drittanbieter-Komponenten / third-party components
-===========================================================================================================
+﻿Dark Corners of the Earth Complete Launcher 1.3.4: third-party components
+==========================================================================
 
 Ultimate ASI Loader 7.7.0  (Engine\dinput8.dll)
   (c) ThirteenAG - MIT License (UltimateASILoader-License.txt)
@@ -11,10 +11,14 @@ Call of Cthulhu Widescreen Fix  (Engine\scripts\CallOfCthulhu.WidescreenFix.asi 
   unmodified binary of the release from 2024-09-11
   https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/callofcthulhu
 
-CoC DCotE HD Patch  (Engine\scripts\CoCHD.asi, Engine\CoCDCoTELauncher.exe, CoCHD_Setup.exe)
-  (c) 2026 BockwurstWilly (https://github.com/BockwurstWilly) - PolyForm Noncommercial License 1.0.0
-  (HD-Patch-License.txt): free to use, share and change, not for commercial use; keep the credit.
-  Made by BockwurstWilly using Claude
+Dark Corners of the Earth Complete Launcher  (Engine\scripts\CoCHD.asi, Engine\CoCDCoTELauncher.exe,
+CoCHD_Setup.exe)
+  based on the CoC DCotE HD Patch by BockwurstWilly
+  https://github.com/BockwurstWilly/CoC-DCotE-HD-Patch
+  (c) 2026 BockwurstWilly (https://github.com/BockwurstWilly) and Corey Willis
+  PolyForm Noncommercial License 1.0.0 (License.txt): free to use, share and change, not
+  for commercial use; keep the credit to BockwurstWilly.
+  https://github.com/coreydwillis/DCotE-Launcher
 
 DCoTE-mods mod packs  (ModPacks.cs and MiniJson.cs in the launcher and setup, ModPacks\*\modpack.json)
   (c) 2026 Corey Willis - MIT License (DCoTE-mods-License.txt)
@@ -23,7 +27,7 @@ DCoTE-mods mod packs  (ModPacks.cs and MiniJson.cs in the launcher and setup, Mo
 
 dcotemod.exe  (_HDPatch\DCoTE-mods\: dcotemod.exe, functiontable.csv, fixtable.csv)
   (c) 2026 Corey Willis - MIT License (DCoTE-mods-License.txt)
-  the DCoTE-mods command line tool; the launcher runs it to rebuild level scripts for mod packs that edit them
+  the DCoTE Mod Studio command line tool; the launcher runs it to rebuild level scripts for mod packs that edit them
   https://github.com/coreydwillis/DCoTE-mods
   contains, unchanged, sucklead's DCoTETools script compiler and decompiler, with functiontable.csv and fixtable.csv
     (c) 2017 sucklead - MIT License (DCoTETools-License.txt)
@@ -51,4 +55,4 @@ launcher shows (decoded at runtime from MainMenu\ENGAGINGSCREENS).
 
 Call of Cthulhu: Dark Corners of the Earth (c) 2005 Bethesda Softworks LLC, a ZeniMax Media
 company. Developed by Headfirst Productions. Call of Cthulhu is a registered trademark of
-Chaosium Inc. This patch is an unofficial fan project and contains no game files.
+Chaosium Inc. This launcher is an unofficial fan project and contains no game files.

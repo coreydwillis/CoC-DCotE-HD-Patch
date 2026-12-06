@@ -11,15 +11,25 @@ namespace CoCHD
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             var dir = Game.FindInstallDir();
+            foreach (var a in args)
+                if (a.StartsWith("/demo=", StringComparison.OrdinalIgnoreCase))     // screenshots: a clean copy of the game
+                    dir = Game.DemoDir = System.IO.Path.GetFullPath(a.Substring(6).Trim('"'));
             if (dir == null)
             {
-                MessageBox.Show(T.Get("err_nogame"), "Call of Cthulhu - HD Launcher", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(T.Get("err_nogame"), Product.Name, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 1;
             }
             T.LoadLanguage(dir);
             foreach (var a in args)
+            {
                 if (a.StartsWith("/lang=", StringComparison.OrdinalIgnoreCase))     // tests / screenshots
                     T.SetLanguage(a.Substring(6));
+                if (a.StartsWith("/theme=", StringComparison.OrdinalIgnoreCase))    // screenshots: light | dark
+                {
+                    Theme.Forced = a.Substring(7).ToLowerInvariant();
+                    Theme.Reload();
+                }
+            }
             // /keys=modern|original: apply a key layout to the game's options without opening the window (tests)
             foreach (var a in args)
             {
@@ -34,13 +44,12 @@ namespace CoCHD
                 }
             }
             var form = new LauncherForm(dir);
-            // /snapshot=<folder>: render every page invisibly to PNG files (documentation, tests)
+            // /snapshot=<folder>: show every page for a moment and save it as a PNG (documentation, tests)
             foreach (var a in args)
             {
                 if (a.StartsWith("/snapshot=", StringComparison.OrdinalIgnoreCase))
                 {
-                    form.Opacity = 0;
-                    form.ShowInTaskbar = false;
+                    form.TopMost = true;
                     form.Shown += (o, e) => form.Snapshot(a.Substring(10).Trim('"'));
                 }
             }

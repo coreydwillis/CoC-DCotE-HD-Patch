@@ -26,6 +26,23 @@ namespace CoCHD
             { "84AD74871D8F1BCB3B647271E08963C7B24B48A6", "CoCMainWin32.exe GOG 1.0(A)" },
         };
 
+        /// <summary>
+        /// Screenshots (/demo=folder): a clean copy of the game made by tools\demo-game.ps1. It is shown under a neutral
+        /// path, so pictures for the documentation carry no personal folder names.
+        /// </summary>
+        public static string DemoDir;
+        public const string DemoDisplay = @"C:\GOG Games\Call of Cthulhu - DCotE";
+
+        public static string Display(string dir)
+        {
+            return DemoDir != null && dir != null && string.Equals(dir.TrimEnd('\\'), DemoDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) ? DemoDisplay : dir;
+        }
+
+        public static string Resolve(string shown)
+        {
+            return DemoDir != null && string.Equals(shown, DemoDisplay, StringComparison.OrdinalIgnoreCase) ? DemoDir : shown;
+        }
+
         public static string FindInstallDir()
         {
             foreach (var candidate in Candidates())

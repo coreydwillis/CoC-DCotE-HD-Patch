@@ -26,23 +26,30 @@ namespace CoCHD
             MaximizeBox = MinimizeBox = false;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
-            BackColor = Theme.Panel;
+            BackColor = Theme.Window;
             ForeColor = Theme.Text;
+            Font = Theme.Body;
             AutoScaleMode = AutoScaleMode.None;
-            ClientSize = new Size(480, 130);
+            ClientSize = new Size(480, 136);
             KeyPreview = true;
 
-            var title = Theme.Label(action.Name, Theme.Display(14f), Theme.Brass);
-            title.Location = new Point(20, 16);
-            hint = Theme.Label(T.Get("keys_press"), Theme.Body, Theme.Text);
-            hint.Location = new Point(20, 56);
-            var esc = Theme.Label(T.Get("keys_esc"), Theme.Small, Theme.TextDim);
-            esc.Location = new Point(20, 86);
+            var title = Theme.Label(action.Name, Theme.Subtitle);
+            title.Location = new Point(24, 18);
+            hint = Theme.Label(T.Get("keys_press"), Theme.Body);
+            hint.Location = new Point(24, 62);
+            var esc = Theme.Label(T.Get("keys_esc"), Theme.Caption, Ink.Secondary);
+            esc.Location = new Point(24, 94);
             Controls.AddRange(new Control[] { title, hint, esc });
             foreach (Control c in Controls)
                 c.MouseDown += (o, e) => OnMouseDown(e);
             delTimer.Tick += (o, e) => DelTick();
             Theme.ScaleToDpi(this);
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Theme.StyleFrame(this);
         }
 
         // keys like Tab, arrows and Alt never reach KeyDown of a form: take everything here
