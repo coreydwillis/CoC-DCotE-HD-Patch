@@ -1,0 +1,181 @@
+"""Tests for the Linux launcher's platform-neutral code. Runs anywhere: python -m unittest discover platforms/linux/tests
+
+Set DCOTE_GAME to a real game folder to also check the tested GOG build.
+"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+REPO = HERE.parent.parent.parent
+
+from dcote_launcher.core import config, game, i18n, modpacks  # noqa: E402
+
+SIGS = [bytes.fromhex(s.replace("??", "90").replace(" ", "")) for s in (
+    "8B 4C 24 18 BF 01 00 00 00 C7",
+    "6A 08 E8 ?? ?? ?? ?? 8B C8 E8 ?? ?? ?? ?? D8 0D ?? ?? ?? ?? D9 5C 24 08",
+    "DB 44 24 50 7D 06 D8 05 ?? ?? ?? ?? D8 0D",
+)]
+
+
+def fake_exe(signatures=True, laa=False) -> bytes:
+    """A minimal PE header followed by the code signatures the fixes need."""
+    head = bytearray(0x200)
+    head[0:2] = b"MZ"
+    head[0x3C:0x40] = (0x80).to_bytes(4, "little")
+    head[0x80:0x82] = b"PE"
+    head[0x80 + 0x16] = 0x02 | (0x20 if laa else 0)
+    body = b"\xCC" * 64 + (b"\xCC".join(SIGS) if signatures else b"") + b"\xCC" * 64
+    return bytes(head) + body
+
+
+def make_game(folder: Path, signatures=True, laa=False, engine="Engine") -> Path:
+    (folder / engine).mkdir(parents=True)
+    (folder / engine / "CoCMainWin32.exe").write_bytes(fake_exe(signatures, laa))
+    (folder / engine / "fmodex.dll").write_bytes(b"x")
+    return folder
+
+
+class GameCheckTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_compatible_untested_build(self):
+        c = game.check(make_game(self.tmp / "g"))
+        self.assertTrue(c.ok, c.problems)
+        self.assertFalse(c.tested)
+        self.assertIn("unknown build", c.version)
+
+    def test_missing_signatures(self):
+        c = game.check(make_game(self.tmp / "g", signatures=False))
+        self.assertFalse(c.ok)
+        self.assertEqual(2, len(c.problems))
+
+    def test_missing_folder_and_exe(self):
+        self.assertFalse(game.check(self.tmp / "nothing").ok)
+        (self.tmp / "empty").mkdir()
+        self.assertIn("is missing", game.check(self.tmp / "empty").problems[0])
+
+    def test_large_address_aware_does_not_change_the_hash(self):
+        plain, laa = fake_exe(), fake_exe(laa=True)
+        self.assertNotEqual(plain, laa)
+        self.assertTrue(game.is_large_address_aware(laa))
+        self.assertFalse(game.is_large_address_aware(plain))
+        self.assertEqual(game.normalized_sha1(plain), game.normalized_sha1(laa))
+
+    def test_names_match_without_case(self):
+        c = game.check(make_game(self.tmp / "g", engine="ENGINE"))
+        self.assertTrue(c.ok, c.problems)
+
+    def test_pattern_search(self):
+        self.assertEqual(3, game.find_pattern(b"\x00\x01\x02\xAA\xBB\xCC", [0xAA, None, 0xCC]))
+        self.assertEqual(-1, game.find_pattern(b"\xAA\xBB", [0xAA, None, 0xCC]))
+
+    @unittest.skipUnless(os.environ.get("DCOTE_GAME"), "set DCOTE_GAME to a game folder")
+    def test_real_game(self):
+        c = game.check(os.environ["DCOTE_GAME"])
+        self.assertTrue(c.ok, c.problems)
+        self.assertTrue(c.tested, c.version)
+
+
+class SearchTests(unittest.TestCase):
+    def setUp(self):
+        self.home = Path(tempfile.mkdtemp())
+
+    def tearDown(self):
+        shutil.rmtree(self.home, ignore_errors=True)
+
+    def test_finds_games_in_runner_folders(self):
+        make_game(self.home / "Games/cthulhu/drive_c/GOG Games/Call of Cthulhu - DCotE")
+        make_game(self.home / ".wine/drive_c/Program Files (x86)/GOG Galaxy/Games/Call of Cthulhu - DCotE", signatures=False)
+        make_game(self.home / ".wine/drive_c/windows/Call of Cthulhu")          # skipped folder
+        found = game.search("linux", self.home)
+        self.assertEqual(["lutris", "wine"], [f.runner for f in found])
+        self.assertTrue(found[0].check.ok)          # usable copies come first
+        self.assertFalse(found[1].check.ok)
+
+    def test_heroic_installed_list(self):
+        target = make_game(self.home / "somewhere/else/CoC")
+        heroic = self.home / ".config/heroic/gog_store"
+        heroic.mkdir(parents=True)
+        (heroic / "installed.json").write_text(json.dumps({"installed": [{"appName": "1", "install_path": str(target)}]}))
+        found = game.search("linux", self.home)
+        self.assertEqual([("heroic", target)], [(f.runner, f.folder) for f in found])
+
+    def test_macos_bottles(self):
+        make_game(self.home / "Library/Application Support/CrossOver/Bottles/Games/drive_c/GOG Games/CoC")
+        found = game.search("macos", self.home)
+        self.assertEqual(["crossover"], [f.runner for f in found])
+
+    def test_nothing_found(self):
+        self.assertEqual([], game.search("linux", self.home))
+
+
+class ModPackTests(unittest.TestCase):
+    def setUp(self):
+        self.game = Path(tempfile.mkdtemp())
+        shutil.copytree(REPO / "payload" / "ModPacks", self.game / "mods" / "ModPacks")
+
+    def tearDown(self):
+        shutil.rmtree(self.game, ignore_errors=True)
+
+    def test_built_in_packs(self):
+        packs = modpacks.list_packs(self.game)
+        self.assertEqual(5, len(packs))
+        ammo = next(p for p in packs if p.id == "more-ammo")
+        self.assertEqual("5 settings", ammo.summary())
+        self.assertIn("AI usage: not stated by the author.", ammo.details())
+
+    def test_saved_order_and_enabled(self):
+        (self.game / "mods/ModPacks/modpacks.json").write_text(json.dumps({"format": 2, "enabled": ["god-mode"], "order": ["god-mode", "all-weapons"]}))
+        packs = modpacks.list_packs(self.game)
+        self.assertEqual(["god-mode", "all-weapons"], [p.id for p in packs[:2]])
+        self.assertTrue(packs[0].enabled)
+        self.assertFalse(packs[1].enabled)
+
+    def test_broken_pack(self):
+        bad = self.game / "mods/ModPacks/bad"
+        bad.mkdir()
+        (bad / "modpack.json").write_text("{ not json")
+        p = next(p for p in modpacks.list_packs(self.game) if p.id == "bad")
+        self.assertEqual("can't be read", p.summary())
+
+    def test_no_game(self):
+        self.assertEqual([], modpacks.list_packs(None))
+
+
+class TextAndConfigTests(unittest.TestCase):
+    def test_no_dashes_in_new_texts(self):
+        table = json.loads((REPO / "platforms/shared/strings.json").read_text(encoding="utf-8"))
+        for key, text in table["en"].items():
+            self.assertNotRegex(text, "[–—]", key)
+
+    def test_texts(self):
+        self.assertEqual("Graphics", i18n.t("nav_gfx"))
+        self.assertEqual("Found in Heroic", i18n.t("setup_found_in", "Heroic"))
+
+    def test_config_round_trip(self):
+        tmp = tempfile.mkdtemp()
+        old = os.environ.get("XDG_CONFIG_HOME")
+        os.environ["XDG_CONFIG_HOME"] = tmp
+        try:
+            config.save({"game": "/x"})
+            self.assertEqual({"game": "/x"}, config.load())
+        finally:
+            if old is None:
+                del os.environ["XDG_CONFIG_HOME"]
+            else:
+                os.environ["XDG_CONFIG_HOME"] = old
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    unittest.main()
