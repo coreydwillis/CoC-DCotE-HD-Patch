@@ -1,4 +1,4 @@
-Dark Corners of the Earth Complete Launcher 1.3.4
+Dark Corners of the Earth Complete Launcher 1.4.0
 ==================================================
 
 A one-stop launcher for Call of Cthulhu: Dark Corners of the Earth (GOG release) on Windows 10
@@ -109,6 +109,10 @@ Notes
 
 Versions
 --------
+  1.4.0  Renamed to Dark Corners of the Earth Complete Launcher. New look for the launcher
+         and setup that follows Windows light and dark mode, high contrast and the accent
+         color, with Windows 11 and Windows 10 styles. English-only guide and new online
+         documentation.
   1.3.4  Mod packs: paths outside the pack and programs are refused. Bundles dcotemod 0.3.0.
   1.3.3  Inventory fixed above 2808 pixels wide (the health pulse and damage model were
          missing). Resolution now up to 3264 pixels wide (4K: 3264 x 1836).
