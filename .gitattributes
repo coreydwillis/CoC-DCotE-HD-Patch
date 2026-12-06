@@ -12,3 +12,6 @@
 *.exe binary
 *.png binary
 *.ico binary
+platforms/** text eol=lf
+*.sh text eol=lf
+*.swift text eol=lf
