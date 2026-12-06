@@ -16,8 +16,7 @@ CoCHD_Setup.exe)
   based on the CoC DCotE HD Patch by BockwurstWilly
   https://github.com/BockwurstWilly/CoC-DCotE-HD-Patch
   (c) 2026 BockwurstWilly (https://github.com/BockwurstWilly) and Corey Willis
-  PolyForm Noncommercial License 1.0.0 (License.txt): free to use, share and change, not
-  for commercial use; keep the credit to BockwurstWilly.
+  PolyForm Noncommercial License 1.0.0 (License.txt)
   https://github.com/coreydwillis/DCotE-Launcher
 
 DCoTE-mods mod packs  (ModPacks.cs and MiniJson.cs in the launcher and setup, ModPacks\*\modpack.json)

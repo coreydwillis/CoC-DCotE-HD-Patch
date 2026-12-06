@@ -1,8 +1,9 @@
 Dark Corners of the Earth Complete Launcher 1.4.0
 ==================================================
 
-A one-stop launcher for Call of Cthulhu: Dark Corners of the Earth (GOG release) on Windows 10
-and 11: fixes for the game's common problems, HD resolutions, controller support and mod packs.
+A launcher and fix pack for Call of Cthulhu: Dark Corners of the Earth (GOG release) on
+Windows 10 and 11. It fixes the game's known problems, runs it at your monitor's resolution,
+and adds controller and mod pack support.
 
 Online guide: https://github.com/coreydwillis/DCotE-Launcher/tree/main/docs
 
@@ -150,9 +151,7 @@ Credits and license
   Based on the CoC DCotE HD Patch by BockwurstWilly:
   https://github.com/BockwurstWilly/CoC-DCotE-HD-Patch
   Copyright 2026 BockwurstWilly (https://github.com/BockwurstWilly) and Corey Willis.
-  PolyForm Noncommercial License 1.0.0 (Licenses\License.txt): free to use, share
-  and change for any non-commercial purpose, as long as the credit to BockwurstWilly stays
-  with every copy. No commercial use without an arrangement with the copyright holders.
+  Licensed under the PolyForm Noncommercial License 1.0.0 (Licenses\License.txt).
   Bundled third-party files keep their own licenses (THIRD-PARTY.txt).
 
 Call of Cthulhu: Dark Corners of the Earth (c) 2005 Bethesda Softworks LLC. This is an
