@@ -17,7 +17,7 @@ namespace CoCHD
     {
         ModLibrary mods;
         DataGridView modGrid;
-        TextBox modInfo;
+        TextField modInfo;
         bool modFilling;
 
         Control BuildModsPage()
@@ -36,69 +36,69 @@ namespace CoCHD
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 RowHeadersVisible = false,
                 ColumnHeadersVisible = false,
-                BackgroundColor = Theme.Panel,
-                BorderStyle = BorderStyle.FixedSingle,
-                GridColor = Theme.Hex(0x1e4038),
+                BorderStyle = BorderStyle.None,
                 CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
                 EditMode = DataGridViewEditMode.EditOnEnter,
                 ScrollBars = ScrollBars.Vertical,
             };
-            modGrid.DefaultCellStyle.BackColor = Theme.Panel;
-            modGrid.DefaultCellStyle.ForeColor = Theme.Text;
             modGrid.DefaultCellStyle.Font = Theme.Body;
-            modGrid.DefaultCellStyle.SelectionBackColor = Theme.Accent;
-            modGrid.DefaultCellStyle.SelectionForeColor = Theme.Ink;
-            modGrid.AlternatingRowsDefaultCellStyle.BackColor = Theme.PanelLight;
-            modGrid.RowTemplate.Height = TextRenderer.MeasureText("Ag", Theme.Body).Height + 8;
-            var on = new DataGridViewCheckBoxColumn { Width = 34, AutoSizeMode = DataGridViewAutoSizeColumnMode.None, SortMode = DataGridViewColumnSortMode.NotSortable };
-            var name = new DataGridViewTextBoxColumn { ReadOnly = true, AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, FillWeight = 60, SortMode = DataGridViewColumnSortMode.NotSortable };
+            modGrid.DefaultCellStyle.Padding = new Padding(Theme.S(4), 0, Theme.S(4), 0);
+            modGrid.RowTemplate.Height = TextRenderer.MeasureText("Ag", Theme.Body).Height + Theme.S(14);
+            var on = new DataGridViewCheckBoxColumn { Width = Theme.S(44), AutoSizeMode = DataGridViewAutoSizeColumnMode.None, SortMode = DataGridViewColumnSortMode.NotSortable };
+            var name = new DataGridViewTextBoxColumn { ReadOnly = true, AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, FillWeight = 60, SortMode = DataGridViewColumnSortMode.NotSortable, Tag = "value" };
             var what = new DataGridViewTextBoxColumn { ReadOnly = true, AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, FillWeight = 40, SortMode = DataGridViewColumnSortMode.NotSortable };
-            what.DefaultCellStyle.ForeColor = Theme.AccentLight;
             modGrid.Columns.AddRange(new DataGridViewColumn[] { on, name, what });
-            modGrid.Bounds = new Rectangle(RowX + 8, y, RowW - 16, 160);
+            // the tick column is drawn as a Fluent check box
+            modGrid.CellPainting += (o, e) =>
+            {
+                if (e.ColumnIndex != 0 || e.RowIndex < 0)
+                    return;
+                e.PaintBackground(e.CellBounds, (e.State & DataGridViewElementStates.Selected) != 0);
+                int b = Theme.S(20);
+                var box = new Rectangle(e.CellBounds.X + (e.CellBounds.Width - b) / 2, e.CellBounds.Y + (e.CellBounds.Height - b) / 2, b, b);
+                var cell = modGrid.Rows[e.RowIndex].Cells[0];
+                Theme.CheckBox(e.Graphics, box, e.Value is bool && (bool)e.Value, !cell.ReadOnly, false);
+                e.Handled = true;
+            };
+            GridCard(p, ref y, modGrid, 172);
+            grids.Add(new KeyValuePair<DataGridView, bool>(modGrid, true));
+            StyleGrid(modGrid, true);
+            modGrid.HandleCreated += (o, e) => StyleGrid(modGrid, true);
             modGrid.CurrentCellDirtyStateChanged += (o, e) =>
             {
                 if (modGrid.IsCurrentCellDirty) modGrid.CommitEdit(DataGridViewDataErrorContexts.Commit);
             };
             modGrid.CellValueChanged += OnModToggled;
             modGrid.SelectionChanged += (o, e) => ShowModInfo();
-            p.Controls.Add(modGrid);
-            y += 168;
 
             // the selected pack: its description, credits and the list of what it changes, which can be long, so it scrolls
-            modInfo = new TextBox
-            {
-                Multiline = true,
-                ReadOnly = true,
-                WordWrap = true,
-                ScrollBars = ScrollBars.Vertical,
-                BorderStyle = BorderStyle.None,
-                BackColor = Theme.Back,
-                ForeColor = Theme.TextDim,
-                Font = Theme.Small,
-                TabStop = false,
-                Bounds = new Rectangle(RowX + 8, y, RowW - 16, 110),
-            };
+            modInfo = Stretch(new TextField(true) { Bounds = new Rectangle(0, y, PageW, 118) });
+            modInfo.Box.Font = Theme.Caption;
             p.Controls.Add(modInfo);
-            y += 116;
+            y += 126;
 
-            int bw = (RowW - 16 - 32) / 5;
-            var up = new RetroButton { Text = T.Get("mods_up"), Bounds = new Rectangle(RowX + 8, y, bw, 32) };
+            var up = Theme.Button(T.Get("mods_up"), false, Theme.GlyphUp);
             up.Click += (o, e) => MoveMod(-1);
-            var down = new RetroButton { Text = T.Get("mods_down"), Bounds = new Rectangle(up.Right + 8, y, bw, 32) };
+            var down = Theme.Button(T.Get("mods_down"), false, Theme.GlyphDown);
             down.Click += (o, e) => MoveMod(1);
-            var folder = new RetroButton { Text = T.Get("mods_folder"), Bounds = new Rectangle(down.Right + 8, y, bw, 32) };
+            var folder = Theme.Button(T.Get("mods_folder"), false, Theme.GlyphFolder);
             folder.Click += (o, e) =>
             {
                 var d = Path.Combine(dir, ModLibrary.PacksFolder);
                 Directory.CreateDirectory(d);
                 Process.Start("explorer.exe", "\"" + d + "\"");
             };
-            var refresh = new RetroButton { Text = T.Get("mods_refresh"), Bounds = new Rectangle(folder.Right + 8, y, bw, 32) };
+            var refresh = Theme.Button(T.Get("mods_refresh"), false, Theme.GlyphRefresh);
             refresh.Click += (o, e) => LoadMods();
-            var import = new RetroButton { Text = T.Get("mods_import"), Bounds = new Rectangle(refresh.Right + 8, y, bw, 32) };
+            var import = Theme.Button(T.Get("mods_import"), false, Theme.GlyphImport);
             import.Click += (o, e) => ImportZip();
-            p.Controls.AddRange(new Control[] { up, down, folder, refresh, import });
+            ButtonRow(p, y, up, down, folder, refresh, import);
+            y += 44;
+
+            // where mods come from: DCoTE Mod Studio, the mod maker that goes with this launcher
+            var get = Theme.Button(T.Get("mods_studio_get"), false, Theme.GlyphOpen).Fit(160);
+            get.Click += (o, e) => OpenUrl(Product.ModStudio);
+            Card(p, ref y, Theme.GlyphCode, T.Get("mods_studio"), T.Get("mods_studio_desc"), get);
 
             LoadMods();
             return p;
@@ -136,7 +136,7 @@ namespace CoCHD
                 var row = modGrid.Rows[r];
                 row.Tag = "!" + b.Key;
                 row.Cells[0].ReadOnly = true;
-                row.DefaultCellStyle.ForeColor = Theme.TextDim;
+                row.DefaultCellStyle.ForeColor = Theme.TextDisabled;
                 row.Cells[2].Style.ForeColor = Theme.Warn;
             }
             modFilling = false;
@@ -163,7 +163,7 @@ namespace CoCHD
                     foreach (DataGridViewRow row in modGrid.Rows)
                         if (string.Equals(row.Tag as string, id, StringComparison.OrdinalIgnoreCase))
                             modGrid.CurrentCell = row.Cells[1];
-                    SetStatus(T.Get(wasOn ? "mods_importedon" : "mods_imported", lib.Get(id) != null ? lib.Get(id).Name : id), Theme.TextDim);
+                    SetStatus(T.Get(wasOn ? "mods_importedon" : "mods_imported", lib.Get(id) != null ? lib.Get(id).Name : id), Ink.Secondary);
                 }
                 catch (Exception ex)
                 {
@@ -189,7 +189,7 @@ namespace CoCHD
                 return;
             if (mods.Packs.Count == 0 && mods.Broken.Count == 0)
             {
-                modInfo.ForeColor = Theme.TextDim;
+                modInfo.TextColor = Theme.TextSecondary;
                 modInfo.Text = T.Get("mods_none");
                 return;
             }
@@ -198,7 +198,7 @@ namespace CoCHD
             {
                 string folder = id.Substring(1), error;
                 mods.Broken.TryGetValue(folder, out error);
-                modInfo.ForeColor = Theme.Warn;
+                modInfo.TextColor = Theme.Warn;
                 modInfo.Text = T.Get("mods_brokeninfo", Path.GetFileName(folder.TrimEnd('\\')), error);
                 return;
             }
@@ -250,7 +250,7 @@ namespace CoCHD
                     lines.Add("");
                 lines.Add(T.Get("mods_madewith", pack.MadeWith.Length > 0 ? pack.MadeWith : "?", pack.Updated.Length > 0 ? pack.Updated : "?"));
             }
-            modInfo.ForeColor = warn ? Theme.Warn : Theme.TextDim;
+            modInfo.TextColor = warn ? Theme.Warn : Theme.TextSecondary;
             // a TextBox wants \r\n; descriptions and credits come with \n
             modInfo.Text = string.Join("\n", lines.ToArray()).Replace("\r\n", "\n").Replace("\n", "\r\n");
         }
@@ -265,7 +265,7 @@ namespace CoCHD
                 mods.SetEnabled((string)row.Tag, (bool)row.Cells[0].Value);
                 mods.Save();
             }
-            catch (Exception ex) { SetStatus(ex.Message, Theme.Warn); }
+            catch (Exception ex) { SetStatus(ex.Message, Ink.Warn); }
         }
 
         void MoveMod(int by)
@@ -275,7 +275,7 @@ namespace CoCHD
                 return;
             mods.Move(id, by);
             try { mods.Save(); }
-            catch (Exception ex) { SetStatus(ex.Message, Theme.Warn); }
+            catch (Exception ex) { SetStatus(ex.Message, Ink.Warn); }
             LoadMods();
         }
 
@@ -307,7 +307,7 @@ namespace CoCHD
                     return true;
                 }
                 Cursor = Cursors.WaitCursor;
-                SetStatus(T.Get("st_mods"), Theme.TextDim);
+                SetStatus(T.Get("st_mods"), Ink.Secondary);
                 Application.DoEvents();
                 string tool = lib.EnabledPacks().Any(p => p.NeedsTool) ? ModTool() : null;
                 if (tool != null)
@@ -363,7 +363,7 @@ namespace CoCHD
                     if (now != null && now != shown)
                     {
                         shown = now;
-                        SetStatus(T.Get("st_mods") + "  " + (now.Length > 60 ? now.Substring(0, 60) + "..." : now), Theme.TextDim);
+                        SetStatus(T.Get("st_mods") + "  " + (now.Length > 60 ? now.Substring(0, 60) + "..." : now), Ink.Secondary);
                     }
                     Application.DoEvents();
                 }

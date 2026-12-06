@@ -21,3 +21,7 @@ __pycache__/
 *.obj
 *.exp
 *.lib
+
+# Python
+__pycache__/
+*.pyc

@@ -10,13 +10,13 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "CompanyName", "BockwurstWilly"
-            VALUE "FileDescription", "CoC DCotE HD Patch - resolution, display mode, 60 fps, anisotropic filtering, precise mouse look, gamepad"
+            VALUE "CompanyName", "Corey Willis"
+            VALUE "FileDescription", "Dark Corners of the Earth Complete Launcher - resolution, display mode, 60 fps, anisotropic filtering, precise mouse look, gamepad"
             VALUE "FileVersion", "1.3.4.0"
             VALUE "InternalName", "CoCHD"
-            VALUE "LegalCopyright", "Copyright 2026 BockwurstWilly - PolyForm Noncommercial 1.0.0"
+            VALUE "LegalCopyright", "Copyright 2026 BockwurstWilly and Corey Willis - PolyForm Noncommercial 1.0.0"
             VALUE "OriginalFilename", "CoCHD.asi"
-            VALUE "ProductName", "Call of Cthulhu: Dark Corners of the Earth HD Patch"
+            VALUE "ProductName", "Dark Corners of the Earth Complete Launcher"
             VALUE "ProductVersion", "1.3.4"
         END
     END

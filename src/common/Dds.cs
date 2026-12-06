@@ -78,7 +78,7 @@ namespace CoCHD
             return (r << 16) | (g << 8) | bl;
         }
 
-        /// <summary>Moonlit-sea look: sea-green tone, slight contrast lift and a dark vignette.</summary>
+        /// <summary>Hero look: mostly desaturated, darkened, with a soft vignette; the left part fades out.</summary>
         public static void Tone(Bitmap bmp, float vignette = 0.75f, double fadeLeft = 0.55)
         {
             int w = bmp.Width, h = bmp.Height;
@@ -86,7 +86,6 @@ namespace CoCHD
             var px = new int[w * h];
             for (int y = 0; y < h; y++)
                 Marshal.Copy(data.Scan0 + y * data.Stride, px, y * w, w);
-            var rnd = new Random(1928);
             for (int y = 0; y < h; y++)
             {
                 for (int x = 0; x < w; x++)
@@ -97,9 +96,10 @@ namespace CoCHD
                     l = Math.Pow(l, 1.1) * 1.08;
                     double dx = (x - w / 2.0) / (w / 2.0), dy = (y - h / 2.0) / (h / 2.0);
                     double v = 1.0 - vignette * Math.Min(1.0, (dx * dx + dy * dy) * 0.55);
-                    double grain = (rnd.NextDouble() - 0.5) * 0.05;
-                    l = Math.Max(0, Math.Min(1, l * v + grain));
-                    int nr = (int)(255 * Math.Min(1, l * 0.74)), ng = (int)(255 * Math.Min(1, l * 1.02)), nb = (int)(255 * Math.Min(1, l * 0.90));
+                    l = Math.Max(0, Math.Min(1, l * v));
+                    // a quarter of the original colour stays, so the picture keeps its mood without a tint of ours
+                    Func<double, int> mix = ch => (int)(255 * Math.Max(0, Math.Min(1, (l * 0.75 + ch / 255.0 * v * 0.25) * 0.85)));
+                    int nr = mix(r), ng = mix(g), nb = mix(b);
                     // the left part fades out, so the photo melts into whatever is painted under it
                     double t = Math.Min(1.0, x / (w * fadeLeft + 1e-9));
                     uint alpha = (uint)(255 * t * t * (3 - 2 * t));

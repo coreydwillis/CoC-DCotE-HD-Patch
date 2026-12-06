@@ -7,7 +7,7 @@ using System.Windows.Forms;
 namespace CoCHD
 {
     /// <summary>
-    /// CoCHD_Setup.exe [/install | /uninstall] [/dir="..."] [/silent] [/nodesktop] [/nostartmenu] [/nolaa] [/intros]
+    /// CoCHD_Setup.exe [/install | /uninstall] [/dir="..."] [/silent] [/nodesktop] [/nostartmenu] [/nolaa] [/intros] [/theme=light|dark] [/demo="..."] [/snapshot="..."]
     /// Without /install or /uninstall the setup window opens.
     /// </summary>
     static class Program
@@ -39,6 +39,15 @@ namespace CoCHD
             bool silent = Has(args, "/silent");
             bool install = Has(args, "/install"), uninstall = Has(args, "/uninstall");
             var dir = Arg(args, "/dir=") ?? Game.FindInstallDir();
+            var demo = Arg(args, "/demo=");        // screenshots: a clean copy of the game, shown under a neutral path
+            if (demo != null)
+                dir = Game.DemoDir = Path.GetFullPath(demo);
+            var theme = Arg(args, "/theme=");      // screenshots: light | dark
+            if (theme != null)
+            {
+                Theme.Forced = theme.ToLowerInvariant();
+                Theme.Reload();
+            }
 
             // the uninstaller lives in the folder it deletes: continue from a temporary copy
             // (compare folder names, not paths: 8.3 short names would defeat a path comparison)
@@ -98,6 +107,23 @@ namespace CoCHD
             var form = new SetupForm(dir);
             if (install && dir != null)
                 form.Shown += (o, e) => form.BeginInvoke(new Action(() => AutoInstall(form, args)));
+            var snapshot = Arg(args, "/snapshot=");    // screenshots: save the window as setup-<light|dark>.png
+            if (snapshot != null)
+            {
+                form.TopMost = true;
+                form.Shown += (o, e) =>
+                {
+                    for (int n = 0; n < 10; n++)
+                    {
+                        Application.DoEvents();
+                        System.Threading.Thread.Sleep(60);
+                    }
+                    Directory.CreateDirectory(snapshot);
+                    using (var bmp = Theme.CaptureWindow(form))
+                        bmp.Save(Path.Combine(snapshot, "setup-" + (Theme.Dark ? "dark" : "light") + ".png"), System.Drawing.Imaging.ImageFormat.Png);
+                    form.Close();
+                };
+            }
             Application.Run(form);
             return 0;
         }

@@ -8,19 +8,25 @@ namespace CoCHD
 {
     class SetupForm : Form
     {
-        readonly TextBox path = new TextBox();
-        readonly Label checkText = Theme.Label("");
+        readonly TextField path = new TextField();
+        readonly InfoBar checkBar = new InfoBar();
         readonly CheckBox chkDesktop = Theme.Check(T.Get("su_desktop"));
         readonly CheckBox chkStart = Theme.Check(T.Get("su_startmenu"));
         readonly CheckBox chkLaa = Theme.Check(T.Get("su_laa"));
         readonly CheckBox chkIntro = Theme.Check(T.Get("su_intro"));
-        readonly TextBox logBox = new TextBox();
-        readonly RetroButton btnInstall = Theme.Button(T.Get("su_install"), true);
-        readonly RetroButton btnUninstall = Theme.Button(T.Get("su_uninstall"));
-        readonly RetroButton btnClose = Theme.Button(T.Get("btn_close"));
-        readonly RetroButton btnLaunch = Theme.Button(T.Get("su_launch"), true);
+        readonly TextField logBox = new TextField(true);
+        readonly FluentButton btnInstall = Theme.Button(T.Get("su_install"), true);
+        readonly FluentButton btnUninstall = Theme.Button(T.Get("su_uninstall"), false, Theme.GlyphDelete);
+        readonly FluentButton btnClose = Theme.Button(T.Get("btn_close"));
+        readonly FluentButton btnLaunch = Theme.Button(T.Get("su_launch"), true, Theme.GlyphPlay);
+        readonly Surface options = new Surface { IsCard = true };
+        readonly Surface bottom = new Surface();
+        InkLabel optionsHead, note;
+        bool scaled;
         Bitmap banner;
         string bannerDir;
+
+        const int W = 720, H = 640, M = 20;
 
         public SetupForm(string initialDir)
         {
@@ -29,73 +35,77 @@ namespace CoCHD
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            BackColor = Theme.Back;
+            BackColor = Theme.Window;
             ForeColor = Theme.Text;
             Font = Theme.Body;
             AutoScaleMode = AutoScaleMode.None;
-            ClientSize = new Size(720, 640);
+            ClientSize = new Size(W, H);
             DoubleBuffered = true;
 
-            var head = new Panel { Bounds = new Rectangle(0, 0, ClientSize.Width, 140) };
-            head.Paint += (o, e) => Banner.Paint(e.Graphics, head.ClientRectangle, banner, "HD PATCH  ·  SETUP  ·  v" + Version.Text);
+            var head = new DoubleBufferedPanel { Bounds = new Rectangle(M - 4, M - 4, W - 2 * M + 8, 96) };
+            head.Paint += (o, e) => Banner.Paint(e.Graphics, head.ClientRectangle, Theme.Window, banner, T.Get("su_hero", Version.Text));
             Controls.Add(head);
 
-            int y = 152;
-            var l = Theme.Label(T.Get("su_folder"));
-            l.Location = new Point(20, y);
+            int y = 132;
+            var l = Theme.Label(T.Get("su_folder"), Theme.BodyStrong);
+            l.Location = new Point(M, y);
             Controls.Add(l);
-            path.Bounds = new Rectangle(20, y + 22, 560, 24);
-            path.BackColor = Theme.PanelLight;
-            path.ForeColor = Theme.Text;
-            path.BorderStyle = BorderStyle.FixedSingle;
-            path.Text = initialDir ?? "";
-            path.TextChanged += (o, e) => Revalidate();
+            path.Bounds = new Rectangle(M, y + 26, W - 2 * M - 128, 32);
+            path.Text = Game.Display(initialDir) ?? "";
+            path.Box.TextChanged += (o, e) => Revalidate();
             Controls.Add(path);
-            var browse = Theme.Button(T.Get("su_browse"));
-            browse.Bounds = new Rectangle(588, y + 20, 112, 28);
+            var browse = Theme.Button(T.Get("su_browse"), false, Theme.GlyphFolder);
+            browse.Fit(120);
+            browse.Location = new Point(W - M - browse.Width, y + 26);
+            path.Width = browse.Left - 8 - M;
             browse.Click += (o, e) => Browse();
             Controls.Add(browse);
 
-            checkText.Location = new Point(20, y + 56);
-            checkText.MaximumSize = new Size(680, 0);
-            Controls.Add(checkText);
+            checkBar.Bounds = new Rectangle(M, y + 70, W - 2 * M, 48);
+            Controls.Add(checkBar);
 
-            y += 112;
-            chkDesktop.Checked = true;
-            chkDesktop.Location = new Point(20, y);
-            chkStart.Checked = true;
-            chkStart.Location = new Point(20, y + 26);
-            chkLaa.Checked = true;
-            chkLaa.Location = new Point(20, y + 52);
-            chkIntro.Checked = true;
-            chkIntro.Location = new Point(20, y + 78);
-            Controls.AddRange(new Control[] { chkDesktop, chkStart, chkLaa, chkIntro });
-            btnUninstall.Bounds = new Rectangle(580, y, 120, 28);
+            y += 132;
+            var ol = optionsHead = Theme.Label(T.Get("su_options"), Theme.BodyStrong);
+            ol.Location = new Point(M, y);
+            Controls.Add(ol);
+            options.Bounds = new Rectangle(M, y + 26, W - 2 * M, 136);
+            chkDesktop.Checked = chkStart.Checked = chkLaa.Checked = chkIntro.Checked = true;
+            int oy = 12;
+            foreach (var c in new[] { chkDesktop, chkStart, chkLaa, chkIntro })
+            {
+                c.Location = new Point(14, oy);
+                options.Controls.Add(c);
+                oy += 28;
+            }
+            btnUninstall.Fit(120);
+            btnUninstall.Location = new Point(options.Width - 16 - btnUninstall.Width, 12);
             btnUninstall.Click += (o, e) => RunUninstall();
-            Controls.Add(btnUninstall);
+            options.Controls.Add(btnUninstall);
+            Controls.Add(options);
 
-            y += 112;
-            var note = Theme.Label(T.Get("su_note"), Theme.Small, Theme.TextDim);
-            note.MaximumSize = new Size(680, 0);
-            note.Location = new Point(20, y);
+            y += 174;
+            note = Theme.Label(T.Get("su_note"), Theme.Caption, Ink.Secondary);
+            note.MaximumSize = new Size(W - 2 * M, 0);
+            note.Location = new Point(M, y);
             Controls.Add(note);
-            y += 26;
-            logBox.Bounds = new Rectangle(20, y, 680, 110);
-            logBox.Multiline = true;
-            logBox.ReadOnly = true;
-            logBox.ScrollBars = ScrollBars.Vertical;
-            logBox.BackColor = Theme.Panel;
-            logBox.ForeColor = Theme.TextDim;
-            logBox.BorderStyle = BorderStyle.FixedSingle;
-            logBox.Font = new Font("Consolas", 8.5f);
+            y += 24;
+            logBox.Bounds = new Rectangle(M, y, W - 2 * M, H - 68 - y - 8);
+            logBox.Box.Font = Theme.Mono;
             Controls.Add(logBox);
 
-            int by = ClientSize.Height - 52;
-            btnClose.Bounds = new Rectangle(ClientSize.Width - 140, by, 120, 36);
+            bottom.Bounds = new Rectangle(0, H - 64, W, 64);
+            bottom.Paint += (o, e) =>
+            {
+                using (var p = new Pen(Theme.Divider))
+                    e.Graphics.DrawLine(p, 0, 0, bottom.Width, 0);
+            };
+            btnClose.Fit(120);
+            btnClose.Location = new Point(W - M - btnClose.Width, 16);
             btnClose.Click += (o, e) => Close();
-            btnInstall.Bounds = new Rectangle(ClientSize.Width - 300, by, 150, 36);
+            btnLaunch.Fit(140);
+            btnInstall.Width = btnLaunch.Width;
+            btnInstall.Location = new Point(btnClose.Left - 8 - btnInstall.Width, 16);
             btnInstall.Click += (o, e) => RunInstall();
-            Controls.Add(Theme.CreditsLabel(new Point(20, by + 11)));
             btnLaunch.Bounds = btnInstall.Bounds;
             btnLaunch.Visible = false;
             btnLaunch.Click += (o, e) =>
@@ -103,12 +113,39 @@ namespace CoCHD
                 Process.Start(new ProcessStartInfo(Path.Combine(Dir, Game.LauncherExe)) { WorkingDirectory = Path.Combine(Dir, Game.EngineDir) });
                 Close();
             };
-            Controls.AddRange(new Control[] { btnClose, btnInstall, btnLaunch });
+            bottom.Controls.AddRange(new Control[] { btnClose, btnInstall, btnLaunch });
+            Controls.Add(bottom);
             Revalidate();
             Theme.ScaleToDpi(this);
+            scaled = true;
+            Relayout();
+            ActiveControl = btnInstall;
+            Theme.Changed += OnThemeChanged;
         }
 
-        string Dir { get { return path.Text.Trim().Trim('"'); } }
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Theme.StyleFrame(this);
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            base.WndProc(ref m);
+            // light / dark mode, accent colour and high contrast are followed live
+            if ((m.Msg == 0x001A || m.Msg == 0x0015 || m.Msg == 0x031A || m.Msg == 0x0320) && IsHandleCreated)
+                BeginInvoke(new Action(() => Theme.Reload()));
+        }
+
+        void OnThemeChanged()
+        {
+            BackColor = Theme.Window;
+            ForeColor = Theme.Text;
+            Theme.StyleFrame(this);
+            Invalidate(true);
+        }
+
+        string Dir { get { return Game.Resolve(path.Text.Trim().Trim('"')); } }
 
         void Browse()
         {
@@ -132,14 +169,15 @@ namespace CoCHD
             }
             if (!c.Ok)
             {
-                checkText.ForeColor = Theme.Warn;
-                checkText.Text = T.Get("su_bad") + "\n• " + string.Join("\n• ", c.Problems);
+                checkBar.Severity = Severity.Error;
+                checkBar.Text = T.Get("su_bad") + "\n• " + string.Join("\n• ", c.Problems);
             }
             else
             {
-                checkText.ForeColor = c.Tested ? Theme.Good : Theme.Warn;
-                checkText.Text = (c.Tested ? T.Get("su_ok_tested") : T.Get("su_ok_untested")) + "\n" + c.Version;
+                checkBar.Severity = c.Tested ? Severity.Success : Severity.Warning;
+                checkBar.Text = (c.Tested ? T.Get("su_ok_tested") : T.Get("su_ok_untested")) + "\n" + c.Version;
             }
+            Relayout();
             bool installed = Installer.IsInstalled(Dir);
             if (installed)
             {
@@ -151,9 +189,22 @@ namespace CoCHD
             btnUninstall.Visible = installed;
         }
 
+        /// <summary>The game check can take several lines: what follows it moves down, and the log gets shorter.</summary>
+        void Relayout()
+        {
+            if (!scaled)
+                return;
+            checkBar.Fit();
+            optionsHead.Top = checkBar.Bottom + Theme.S(16);
+            options.Top = optionsHead.Bottom + Theme.S(6);
+            note.Top = options.Bottom + Theme.S(14);
+            logBox.Top = note.Bottom + Theme.S(6);
+            logBox.Height = Math.Max(Theme.S(48), bottom.Top - Theme.S(14) - logBox.Top);
+        }
+
         void Log(string line)
         {
-            logBox.AppendText(line + Environment.NewLine);
+            logBox.Box.AppendText(line + Environment.NewLine);
         }
 
         InstallOptions Options()
@@ -239,6 +290,7 @@ namespace CoCHD
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            Theme.Changed -= OnThemeChanged;
             if (banner != null)
                 banner.Dispose();
             base.OnFormClosed(e);

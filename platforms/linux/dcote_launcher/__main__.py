@@ -1,0 +1,40 @@
+"""Starts the launcher: python -m dcote_launcher [--theme light|dark] [--demo <game folder>] [--snapshot <folder>]"""
+import argparse
+import sys
+from pathlib import Path
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(prog="dcote-launcher", description="Dark Corners of the Earth Complete Launcher (preview)")
+    parser.add_argument("--theme", choices=("light", "dark"), help="use light or dark style, whatever the system uses")
+    parser.add_argument("--demo", metavar="FOLDER", help="screenshots: use this copy of the game and show it under a neutral path")
+    parser.add_argument("--snapshot", metavar="FOLDER", help="save a picture of every page as linux-<page>-<light|dark>.png, then quit")
+    options = parser.parse_args(argv)
+
+    import gi
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Adw", "1")
+    from gi.repository import Adw, Gdk, Gio, Gtk
+
+    from .core import data
+    from .ui.window import LauncherWindow
+
+    class App(Adw.Application):
+        def __init__(self):
+            super().__init__(application_id=data.product()["appId"], flags=Gio.ApplicationFlags.NON_UNIQUE)
+            self.connect("activate", self.on_activate)
+
+        def on_activate(self, _app):
+            css = Gtk.CssProvider()
+            css.load_from_path(str(Path(__file__).parent / "ui" / "style.css"))
+            Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+            if options.theme:
+                scheme = Adw.ColorScheme.FORCE_DARK if options.theme == "dark" else Adw.ColorScheme.FORCE_LIGHT
+                Adw.StyleManager.get_default().set_color_scheme(scheme)
+            LauncherWindow(self, options).present()
+
+    return App().run([sys.argv[0]])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -23,9 +23,15 @@ namespace CoCHD
         public const string PatchDir = "_HDPatch";
         public const string SetupCopy = "CoCHD_Setup.exe";
         const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\CoCDCotEHDPatch";
-        public const string ShortcutName = "Call of Cthulhu - HD Launcher.lnk";
-        // start menu entry that runs the uninstaller (both languages, so either one is removed again)
-        static readonly string[] UninstallShortcuts = { "Call of Cthulhu – HD Patch entfernen.lnk", "Call of Cthulhu - Remove HD Patch.lnk" };
+        public const string ShortcutName = Product.Name + ".lnk";
+        // the shortcut's name up to version 1.3.4 (the HD Patch): removed on update and uninstall
+        const string OldShortcutName = "Call of Cthulhu - HD Launcher.lnk";
+        // start menu entries that run the uninstaller (both languages, old and new names, so any of them is removed again)
+        static readonly string[] UninstallShortcuts =
+        {
+            "Dark Corners of the Earth Complete Launcher entfernen.lnk", "Uninstall Dark Corners of the Earth Complete Launcher.lnk",
+            "Call of Cthulhu – HD Patch entfernen.lnk", "Call of Cthulhu - Remove HD Patch.lnk",
+        };
         const string Resource = "payload/";
 
         // files of the GOG release the patch replaces or changes; backed up before the first install
@@ -35,7 +41,7 @@ namespace CoCHD
         {
             @"Engine\dinput8.dll", @"Engine\scripts\CoCHD.asi", @"Engine\scripts\CoCHD.ini", @"Engine\scripts\CoCHD.log",
             @"Engine\scripts\CallOfCthulhu.WidescreenFix.asi", @"Engine\scripts\CallOfCthulhu.WidescreenFix.ini",
-            @"Engine\scripts\CallOfCthulhu.WidescreenFix.log", ShortcutName,
+            @"Engine\scripts\CallOfCthulhu.WidescreenFix.log", ShortcutName, OldShortcutName,
         };
         // settings files a reinstall/update must not reset
         static readonly string[] UserSettings = { PatchSettings.CocHdIni, PatchSettings.WfpIni };
@@ -152,6 +158,12 @@ namespace CoCHD
             var launcher = Path.Combine(dir, Game.LauncherExe);
             var icon = Path.Combine(dir, Game.Exe);
             var engine = Path.Combine(dir, Game.EngineDir);
+            // shortcuts under the old names (HD Patch 1.3.4 and earlier) give way to the new ones
+            DeleteShortcut(Path.Combine(dir, OldShortcutName), dir);
+            DeleteShortcut(Path.Combine(StartMenuDir(), OldShortcutName), dir);
+            DeleteShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), OldShortcutName), dir);
+            foreach (var name in UninstallShortcuts)
+                DeleteShortcut(Path.Combine(StartMenuDir(), name), dir);
             Shortcut.Create(Path.Combine(dir, ShortcutName), launcher, engine, icon);
             if (o.StartMenuShortcut)
             {
@@ -184,9 +196,9 @@ namespace CoCHD
         {
             using (var k = Registry.CurrentUser.CreateSubKey(UninstallKey))
             {
-                k.SetValue("DisplayName", "Call of Cthulhu: Dark Corners of the Earth - HD Patch");
+                k.SetValue("DisplayName", Product.Name);
                 k.SetValue("DisplayVersion", Version.Text);
-                k.SetValue("Publisher", "BockwurstWilly");
+                k.SetValue("Publisher", "Corey Willis");
                 k.SetValue("InstallLocation", dir);
                 k.SetValue("DisplayIcon", Path.Combine(dir, Game.Exe));
                 k.SetValue("UninstallString", "\"" + Path.Combine(dir, PatchDir, SetupCopy) + "\" /uninstall");
@@ -253,8 +265,11 @@ namespace CoCHD
             if (Directory.Exists(scripts) && !Directory.EnumerateFileSystemEntries(scripts).Any())
                 Directory.Delete(scripts);
             // shortcuts and the Apps & Features entry are shared by name: only remove them when they belong to this folder
-            DeleteShortcut(Path.Combine(StartMenuDir(), ShortcutName), dir);
-            DeleteShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), ShortcutName), dir);
+            foreach (var lnk in new[] { ShortcutName, OldShortcutName })
+            {
+                DeleteShortcut(Path.Combine(StartMenuDir(), lnk), dir);
+                DeleteShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), lnk), dir);
+            }
             foreach (var name in UninstallShortcuts)
                 DeleteShortcut(Path.Combine(StartMenuDir(), name), dir);
             Directory.Delete(backup, true);
@@ -370,7 +385,7 @@ namespace CoCHD
                 sc.Arguments = arguments;
                 sc.WorkingDirectory = workDir;
                 sc.IconLocation = icon + ",0";
-                sc.Description = "Call of Cthulhu: Dark Corners of the Earth - HD Launcher";
+                sc.Description = Product.Name;
                 sc.Save();
                 Marshal.FinalReleaseComObject(sc);
             }

@@ -1,0 +1,59 @@
+# Roadmap
+
+> What works today, and where the launcher is going next.
+
+| Status | Meaning |
+|---|---|
+| ✅ | Works and has been tested |
+| 🧪 | Built, but not fully checked yet |
+| 🔭 | Planned or being researched |
+
+## Today
+
+| Status | Feature |
+|---|---|
+| ✅ | GOG release 1.0(A) on Windows 10 and 11 |
+| ✅ | HD resolution from the monitor, capped at 3264 pixels wide, with the Widescreen Fix |
+| ✅ | Alt+Tab-safe fullscreen, borderless and windowed modes, and the 60 fps lock |
+| ✅ | Working in-game brightness and flashes, switchable film grain, MSAA and anisotropic filtering |
+| ✅ | Frame-rate-independent mouse look and key bindings in the launcher |
+| ✅ | Xbox, DualShock 4 and DualSense controllers, with analog walking |
+| ✅ | Mod packs from DCoTE Mod Studio, including packs that rebuild level scripts |
+| ✅ | A Windows 11 and Windows 10 style launcher that follows light and dark mode and the accent color |
+| 🧪 | The **Developer Debug Menu** pack: what the menu offers, and how to open it |
+
+## Next
+
+| Status | Feature |
+|---|---|
+| 🔭 | Other releases of the game, such as Steam and retail copies, where their exe matches the patterns the fixes need |
+| 🔭 | More launcher languages |
+| 🔭 | Mod pack updates and conflicts shown on the **Mods** page, shared with DCoTE Mod Studio's pack format |
+
+## macOS and Linux
+
+We would like the launcher to support macOS and Linux, if possible.
+
+Today the game, the fixes and the launcher are Windows programs. The fixes work inside the game's Direct3D 9 and
+DirectInput code, and the launcher is a WinForms app on .NET Framework, so neither runs on another system without a
+compatibility layer.
+
+The plan is to build on what other decompilation and recompilation projects have done to bring older Windows and
+console games to macOS and Linux:
+
+| Status | Step |
+|---|---|
+| 🔭 | **Proton and Wine.** Test the game, the fixes and the launcher under Proton on Linux and the Steam Deck, and under Wine on macOS, and document what works |
+| 🔭 | **A cross-platform launcher.** Move the launcher's settings, mod pack and install code to a shared library, with a user interface that runs natively on Windows, macOS and Linux |
+| 🔭 | **Native graphics and input.** Learn from projects that translate or recompile old Direct3D games, and from their layers that map DirectX to Vulkan and Metal, to see what a native build of the fixes would need |
+| 🔭 | **Mods everywhere.** Apply mod packs on every system with `dcotemod`, which DCoTE Mod Studio builds on .NET and can target macOS and Linux |
+
+This is a long-term goal. If you have experience with decompilation or recompilation projects, or with running
+Windows games on macOS and Linux, please open an
+[issue](https://github.com/coreydwillis/DCotE-Launcher/issues/new/choose) or see
+[CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Related
+
+- [DCoTE Mod Studio roadmap](https://github.com/coreydwillis/DCoTE-mods/blob/main/docs/roadmap.md)
+- [Development](development.md)

@@ -57,7 +57,7 @@ try {
         Check (Test-Path "$GameCopy\_HDPatch\DCoTE-mods\$f") "bundled DCoTE-mods\$f"
     }
     Check ((& $tool version) -like 'dcotemod *') 'bundled dcotemod.exe runs'
-    Check (Test-Path "$GameCopy\Call of Cthulhu - HD Launcher.lnk") 'shortcut in game folder'
+    Check (Test-Path "$GameCopy\Dark Corners of the Earth Complete Launcher.lnk") 'shortcut in game folder'
     $k = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\CoCDCotEHDPatch' -ErrorAction SilentlyContinue
     Check ($k -and $k.InstallLocation -eq $GameCopy) 'Apps & Features entry'
     $s = Get-ItemProperty 'HKCU:\Software\Bethesda Softworks\Call Of Cthulhu DCoTE\Settings'
@@ -67,7 +67,7 @@ try {
     $snap = Join-Path $env:TEMP 'cochd_e2e_snap'
     if (Test-Path $snap) { Remove-Item $snap -Recurse -Force }
     Start-Process "$GameCopy\Engine\CoCDCoTELauncher.exe" -ArgumentList "/snapshot=$snap" -Wait
-    Check ((Get-ChildItem $snap -Filter 'launcher_*.png').Count -eq 7) 'launcher renders all pages from the installed copy'
+    Check ((Get-ChildItem $snap -Filter 'launcher-*.png').Count -eq 7) 'launcher renders all pages from the installed copy'
 
     "== a script pack, applied with the bundled dcotemod.exe (what Play does)"
     if (Test-Path "$GameCopy\Scripts") {

@@ -1,5 +1,5 @@
-# Builds the Call of Cthulhu: Dark Corners of the Earth HD Patch: CoCHD.asi (MSVC x86),
-# CoCDCoTELauncher.exe (the new launcher) and CoCHD_Setup.exe (C#, .NET Framework 4).
+# Builds the Dark Corners of the Earth Complete Launcher: CoCHD.asi (MSVC x86),
+# CoCDCoTELauncher.exe (the launcher) and CoCHD_Setup.exe (C#, .NET Framework 4).
 # Output: out\CoCHD_Setup.exe (single file, everything embedded) and out\release\ (package for upload)
 #
 # -DCoTEMod: the dist folder of a DCoTE-mods build (https://github.com/coreydwillis/DCoTE-mods, .\build.ps1 there).
@@ -121,15 +121,15 @@ Write-Host ("== done: {0} ({1:N1} MB) SHA256 {2}" -f $setup, ((Get-Item $setup).
 
 # --- release package ----------------------------------------------------------------------------
 $version = ([regex]::Match((Get-Content "$src\common\Text.cs" -Raw), 'Text = "([^"]+)"')).Groups[1].Value
-$name = "CoCHD_Patch_$version"
+$name = "DCoTE_Complete_Launcher_$version"
 $rel = Join-Path $out "release\$name"
 if (Test-Path $rel) { Remove-Item $rel -Recurse -Force }
-New-Item -ItemType Directory -Force "$rel\Lizenzen - Licenses" | Out-Null
+New-Item -ItemType Directory -Force "$rel\Licenses" | Out-Null
 Copy-Item $setup "$rel\CoCHD_Setup.exe"
-Copy-Item "$root\README.txt" "$rel\Liesmich - Readme.txt"
-Copy-Item "$root\THIRD-PARTY.txt" "$rel\Lizenzen - Licenses\THIRD-PARTY.txt"
-Copy-Item "$payload\licenses\*" "$rel\Lizenzen - Licenses\"
-Copy-Item "$root\LICENSE" "$rel\Lizenzen - Licenses\HD-Patch-License.txt"
+Copy-Item "$root\README.txt" "$rel\README.txt"
+Copy-Item "$root\THIRD-PARTY.txt" "$rel\Licenses\THIRD-PARTY.txt"
+Copy-Item "$payload\licenses\*" "$rel\Licenses\"
+Copy-Item "$root\LICENSE" "$rel\Licenses\License.txt"
 "$hash *CoCHD_Setup.exe" | Set-Content "$rel\CoCHD_Setup.exe.sha256" -Encoding ASCII
 $zip = Join-Path $out "release\$name.zip"
 if (Test-Path $zip) { Remove-Item $zip }
