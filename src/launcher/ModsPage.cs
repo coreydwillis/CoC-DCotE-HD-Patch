@@ -220,6 +220,12 @@ namespace CoCHD
                 lines.Add(T.Get("mods_needtool"));
                 warn = true;
             }
+            // AI usage is the author's own answer (an honor system): shown for every pack, "not stated" when
+            // the pack says nothing, as older packs don't
+            lines.Add("");
+            lines.Add(T.Get(pack.AiArt == "yes" ? "mods_ai_yes" : pack.AiArt == "no" ? "mods_ai_no" : "mods_ai_unknown"));
+            if (pack.AiArt == "yes" && pack.AiNote.Length > 0)
+                lines.Add(T.Get("mods_ai_note", pack.AiNote));
             if (pack.Attribution.Length > 0)
             {
                 lines.Add("");
@@ -233,9 +239,15 @@ namespace CoCHD
                 foreach (var c in pack.Changes)
                     lines.Add("  - " + c);
             }
-            if (pack.MadeWith.Length > 0 || pack.Updated.Length > 0)
+            if (pack.Tags.Count > 0)
             {
                 lines.Add("");
+                lines.Add(T.Get("mods_tags", string.Join(", ", pack.Tags.ToArray())));
+            }
+            if (pack.MadeWith.Length > 0 || pack.Updated.Length > 0)
+            {
+                if (pack.Tags.Count == 0)
+                    lines.Add("");
                 lines.Add(T.Get("mods_madewith", pack.MadeWith.Length > 0 ? pack.MadeWith : "?", pack.Updated.Length > 0 ? pack.Updated : "?"));
             }
             modInfo.ForeColor = warn ? Theme.Warn : Theme.TextDim;
