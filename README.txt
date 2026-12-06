@@ -88,7 +88,7 @@ Ton
 Mods
   Der Reiter Mods im Launcher listet die Mod-Pakete in mods\ModPacks; angehakte Pakete werden
   beim Spielen angewendet, Importieren... fügt ein geteiltes Paket (.zip) hinzu. Eigene Mods
-  macht man mit DCoTE-mods (Mod Studio und dcotemod.exe):
+  macht man mit DCoTE Mod Studio (und dcotemod.exe):
   https://github.com/coreydwillis/DCoTE-mods
 
 Hinweise
@@ -126,7 +126,7 @@ you walk in any direction (straight within 15 degrees), like on the Xbox; in men
 the pointer (the d-pad selects entries like the arrow keys), A confirms, Start goes back.
 Mods: the launcher's Mods tab lists the mod packs in mods\ModPacks; ticked packs are applied when
 you play, and Import... adds a pack someone shared as a .zip. To make your own mods, use
-DCoTE-mods (Mod Studio and dcotemod.exe): https://github.com/coreydwillis/DCoTE-mods
+DCoTE Mod Studio (and dcotemod.exe): https://github.com/coreydwillis/DCoTE-mods
 
 Versionen / versions
 --------------------
