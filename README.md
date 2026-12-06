@@ -5,7 +5,7 @@
 
 One setup, and the game runs at your monitor's resolution, survives Alt+Tab, and plays with a modern mouse or an Xbox
 or PlayStation controller. The launcher's **Mods** tab plays mod packs made with
-[DCoTE-mods](https://github.com/coreydwillis/DCoTE-mods). Uninstalling restores the game folder byte for byte.
+[DCoTE Mod Studio](https://github.com/coreydwillis/DCoTE-mods). Uninstalling restores the game folder byte for byte.
 
 *Inoffizieller HD-Patch mit Launcher für die GOG-Version. Deutsche Kurzfassung [unten](#deutsch).*
 
@@ -70,7 +70,7 @@ Developer Debug Menu.
 Packs that change scripts, levels, text, collision, use points, tuning tables, shaders or textures inside packed files
 are rebuilt by `dcotemod.exe`, which the setup installs into `_HDPatch\DCoTE-mods`.
 
-**Make your own mods** with [DCoTE-mods](https://github.com/coreydwillis/DCoTE-mods): DCoTE Mod Studio and the
+**Make your own mods** with [DCoTE Mod Studio](https://github.com/coreydwillis/DCoTE-mods), the mod maker for the game, and its
 `dcotemod` command-line tool.
 
 | To | See |
@@ -103,7 +103,7 @@ In menus, the d-pad selects, the stick moves the pointer, A confirms and Start g
 - Windows 10 or 11, with Windows PowerShell 5.1;
 - Visual Studio 2022 Build Tools with **Desktop development with C++** (MSVC x86, for `CoCHD.asi`);
 - .NET Framework 4.x (part of Windows; its `csc.exe` builds the C# 7.3 code);
-- a build of [DCoTE-mods](https://github.com/coreydwillis/DCoTE-mods) (its `build.ps1`), whose `dist` folder is
+- a build of [DCoTE Mod Studio](https://github.com/coreydwillis/DCoTE-mods) (its `build.ps1`), whose `dist` folder is
   bundled. It is found in `..\DCoTE-mods\dist`; pass `-DCoTEMod <dist folder>` if it is elsewhere.
 
 Then run:
@@ -119,7 +119,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 The version is in `src\common\Text.cs` (`Version.Text`), both `AssemblyInfo.cs` files and `src\asi\cochd.rc`.
 
-`src\common\ModPacks.cs` and `MiniJson.cs` are copied from DCoTE-mods' `src/shared`. Change them there and copy them
+`src\common\ModPacks.cs` and `MiniJson.cs` are copied from the DCoTE Mod Studio repository's `src/shared`. Change them there and copy them
 here, so the launcher and `dcotemod.exe` read mod packs the same way.
 
 ## Testing
@@ -192,7 +192,7 @@ is found by byte pattern rather than a fixed address.
   [Widescreen Fixes Pack](https://github.com/ThirteenAG/WidescreenFixesPack) (MIT).
 - **The PCGamingWiki community**: notes on Alt+Tab, frame rate and known bugs.
 - **The original Xbox manual** (archive.org): the controller layout.
-- **[DCoTE-mods](https://github.com/coreydwillis/DCoTE-mods)** (MIT): `dcotemod.exe`, the mod pack code and the
+- **[DCoTE Mod Studio](https://github.com/coreydwillis/DCoTE-mods)** (MIT): `dcotemod.exe`, the mod pack code and the
   built-in packs.
 
 Details and versions: [THIRD-PARTY.txt](THIRD-PARTY.txt).
@@ -201,7 +201,7 @@ Details and versions: [THIRD-PARTY.txt](THIRD-PARTY.txt).
 
 The patch and launcher were developed with the help of an AI coding assistant (Claude), under the maintainer's
 direction and review. The launcher's Mods tab is meant for human-made mod content: packs made by people with
-[DCoTE-mods](https://github.com/coreydwillis/DCoTE-mods) or by hand.
+[DCoTE Mod Studio](https://github.com/coreydwillis/DCoTE-mods) or by hand.
 
 ## License
 
@@ -227,7 +227,7 @@ Address Aware, Filmkorn abschaltbar, Helligkeit im Spielmenü und Blitz-Effekte 
 Maus mit Counter-Strike-Empfindlichkeit, Tastenbelegung im Launcher, Xbox- und PlayStation-Controller (DualShock 4 und
 DualSense direkt per USB oder Bluetooth) mit stufenlosem Laufen, Belegung wie in der Xbox-Fassung, Logo-Videos
 überspringen. Der Ton bleibt, wie das Spiel ihn macht (FMOD Ex). Launcher auf Deutsch oder Englisch. Der Reiter Mods
-spielt Mod-Pakete, die mit [DCoTE-mods](https://github.com/coreydwillis/DCoTE-mods) gemacht wurden. Ein Setup; die
+spielt Mod-Pakete, die mit [DCoTE Mod Studio](https://github.com/coreydwillis/DCoTE-mods) gemacht wurden. Ein Setup; die
 Deinstallation stellt den Spielordner byte-genau wieder her. Ausführlich: [README.txt](README.txt).
 
 Lizenz: PolyForm Noncommercial 1.0.0. Frei nutzen, weitergeben und verändern, aber nicht kommerziell; der Hinweis auf
