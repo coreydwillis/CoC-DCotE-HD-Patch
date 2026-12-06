@@ -1,4 +1,4 @@
-Call of Cthulhu: Dark Corners of the Earth (GOG) - HD Patch 1.3.3
+Call of Cthulhu: Dark Corners of the Earth (GOG) - HD Patch 1.3.4
 ================================================================
 
 DEUTSCH
@@ -121,6 +121,10 @@ the pointer (the d-pad selects entries like the arrow keys), A confirms, Start g
 
 Versionen / versions
 --------------------
+  1.3.4  Mod-Pakete: Pfade außerhalb des Pakets und Programme werden abgelehnt;
+         enthält dcotemod 0.3.0 /
+         mod packs: paths outside the pack and programs are refused;
+         bundles dcotemod 0.3.0
   1.3.3  Inventar über 2808 Pixel Breite repariert (Pulsband und Schadensmodell fehlten),
          Auflösung jetzt bis 3264 Pixel breit (4K: 3264 x 1836) /
          inventory fixed above 2808 px width (the health pulse and damage model were missing),
