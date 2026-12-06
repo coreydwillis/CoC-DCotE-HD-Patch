@@ -1,61 +1,44 @@
-# Contributing to the Dark Corners of the Earth Complete Launcher
+# Contributing
 
-> Issues and pull requests are welcome. Every change to `main` goes through a pull request that the maintainer
-> reviews and approves.
+How to report a bug, suggest a feature, or submit a change to the Complete Launcher.
 
-## Report a bug or request a feature
+## Report a Bug or Request a Feature
 
-Open an [issue](https://github.com/coreydwillis/DCotE-Launcher/issues/new/choose) and pick a template.
+Open an [issue](https://github.com/coreydwillis/DCotE-Launcher/issues/new/choose) and choose a template. For a bug, include:
 
-For a bug, include:
+- The launcher version and your game version, both shown on the **About** page
+- Your Windows version
+- The steps that cause the problem
+- `Engine\scripts\CoCHD.log`, if the problem happens in the game. See [Troubleshooting](docs/troubleshooting.md#turn-on-the-diagnostic-log).
 
-- the launcher version, from **About**;
-- your Windows version, and your game version from **About**;
-- the steps that lead to the problem, and what you expected;
-- `Engine\scripts\CoCHD.log` if the problem is in the game. See
-  [Troubleshooting](docs/troubleshooting.md#turn-on-the-diagnostic-log) for how to turn it on.
+For problems with making mods, use [DCoTE Mod Studio's issues](https://github.com/coreydwillis/DCoTE-mods/issues).
 
-Problems with making mods, the Studio or `dcotemod` belong in
-[DCoTE Mod Studio's issues](https://github.com/coreydwillis/DCoTE-mods/issues).
-
-## Submit a pull request
+## Submit a Pull Request
 
 1. Fork the repository and create a branch from `main`.
 2. Make your change. Keep each pull request to one topic.
-3. Build and check it:
+3. Build and test it:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File build.ps1
    powershell -ExecutionPolicy Bypass -File tests\e2e.ps1 -GameCopy "<a copy of the game folder>"
    ```
 
-4. If you changed the launcher's look, check it in light and dark mode with `/theme=light` and `/theme=dark`, and
-   update the screenshots in `docs/images`. See [Development](docs/development.md#command-line-switches).
-5. Update the documentation in `docs\` and `README.txt` when you change what a setting or page does.
+4. If you changed how the launcher looks, check it in light and dark mode and update the screenshots with `tools\screenshots.ps1`.
+5. Update `docs\` and `README.txt` if you changed a setting or page.
 6. Open the pull request and fill in the template.
 
-The maintainer reviews every pull request. A pull request is merged after it is approved and its review
-conversations are resolved.
+Every pull request is reviewed before it's merged.
 
-## Rules for everything in this repository
+## Guidelines
 
-> [!IMPORTANT]
-> **No game content.** Don't commit files from the game, its art, videos, sounds or scripts, or long extracts from any
-> of them. Writing about how the game works is fine, and so are short identifiers such as function names, file names,
-> offsets and byte patterns.
+- **No game content** - Don't commit game files, art, videos, sounds, scripts, or extracts from them. Short identifiers such as file names, offsets, and byte patterns are fine.
+- **Licenses** - Only bring in code under a compatible license, and credit it in [CREDITS.md](CREDITS.md) and [THIRD-PARTY.txt](THIRD-PARTY.txt). Don't change the required notice in [LICENSE](LICENSE).
+- **Windows look** - Build new screens from the controls in `src\common\Theme.cs` so they match the rest of the launcher.
+- **Safe installs** - Back up anything the setup changes in the game folder, and restore it on uninstall. `tests\e2e.ps1` checks this.
+- **Docs** - Keep sentences short. Use bold for buttons and pages. Don't use em or en dashes.
 
-- **Respect licenses.** The launcher is under the PolyForm Noncommercial License 1.0.0, and its `Required Notice`
-  stays with every copy. Code from other projects comes in only under a license that allows it, with its notice kept
-  and credited in [CREDITS.md](CREDITS.md) and [THIRD-PARTY.txt](THIRD-PARTY.txt).
-- **Follow Windows.** New screens use the controls in `src\common\Theme.cs`, so they follow light and dark mode, the
-  accent color, and the Windows 11 and Windows 10 styles.
-- **Keep installs safe.** Anything the setup changes in the game folder must be backed up and restored on uninstall.
-  `tests\e2e.ps1` checks this byte for byte.
-- **Write clear documentation.** Short sentences, sentence-case headings, bold for buttons and pages. No em or en
-  dashes.
+## Related Articles
 
-## Related
-
-- [Development](docs/development.md): build from source, test switches and the repository layout.
-- [Roadmap](docs/roadmap.md): what to work on next.
-- [License](LICENSE): contributions are accepted under the PolyForm Noncommercial License 1.0.0.
+- [Development](docs/development.md) - Build from source and the repository layout.
+- [Roadmap](docs/roadmap.md) - What's planned next.
